@@ -1,6 +1,6 @@
 # Lab 03 — Index and Staging
 
-**Status:** Experiments 1 and 2 verified; Working Tree vs Index behavior pending.  
+**Status:** Experiments 1–3 verified; staging a modified file pending.  
 **Environment:** Apple Git 2.54.0, macOS, SHA-1 object format.
 
 ## Questions
@@ -127,3 +127,75 @@ Checksum begins at: 156
 - How does a staged modification change the Index entry's OID?
 - How does `git write-tree` convert the flat Index into immutable Tree objects?
 
+
+
+## Experiment 3 — Working Tree modification without staging (verified 2026-12-01)
+
+Command sequence:
+
+```bash
+printf 'hello git modified\n' > a.txt
+cat a.txt
+cat b.txt
+git ls-files --stage
+git status --short
+git diff -- a.txt
+git diff --cached -- a.txt
+git count-objects -v
+```
+
+Actual observed output:
+
+```text
+=== Working Tree contents ===
+hello git modified
+hello git
+
+=== Index entries ===
+100644 8d0e41234f24b6da002d962a26c2495ea16a425f 0	a.txt
+100644 8d0e41234f24b6da002d962a26c2495ea16a425f 0	b.txt
+
+=== Git status ===
+AM a.txt
+A  b.txt
+
+=== Unstaged diff ===
+diff --git a/a.txt b/a.txt
+index 8d0e412..8f14ffa 100644
+--- a/a.txt
++++ b/a.txt
+@@ -1 +1 @@
+-hello git
++hello git modified
+
+=== Staged diff ===
+diff --git a/a.txt b/a.txt
+new file mode 100644
+index 0000000..8d0e412
+--- /dev/null
++++ b/a.txt
+@@ -0,0 +1 @@
++hello git
+
+=== Object count ===
+count: 1
+size: 4
+in-pack: 0
+packs: 0
+size-pack: 0
+prune-packable: 0
+garbage: 0
+size-garbage: 0
+```
+
+### Verified findings
+
+- **Working Tree changed:** `a.txt` now contains `hello git modified\n`, while `b.txt` remains unchanged.
+- **Index unchanged:** Both entries still reference `8d0e412...`. The status `AM a.txt` reports a staged addition plus unstaged modification.
+- **Object database unchanged:** Loose-object count remains 1; computing a would-be content OID for a diff does not require persistently storing a new Blob.
+- **Diff semantics established:** `git diff` reports Index vs Working Tree; `git diff --cached` reports Index vs HEAD. Because HEAD is unborn, the cached diff shows a new file relative to an empty snapshot.
+- **New hash observed:** `8f14ffa` is the abbreviated Object ID representing the modified Working Tree version shown by the diff, not evidence that this object is already stored.
+
+### Next experiment
+
+Stage only `a.txt` and inspect whether its Index OID changes while `b.txt` continues referencing `8d0e412...`, and whether the object count increases to two.

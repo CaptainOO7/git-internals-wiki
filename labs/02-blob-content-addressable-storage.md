@@ -1,6 +1,6 @@
 # Lab 02 — Blob and Content-Addressable Storage
 
-**Status:** Experiments 1–3 verified; deduplication pending.  
+**Status:** Experiments 1–4 verified; next: Index and shared Blob references.  
 **Environment:** Apple Git 2.54.0, macOS, SHA-1 repository.  
 **Sandbox:** `~/git-internals-lab`
 
@@ -145,4 +145,48 @@ The submitted log was truncated in its final payload line. The complete decoded 
 - **H3 fully verified:** The 26-byte loose object is zlib-compressed and decompresses to exactly `blob 10\0hello git\n` (18 bytes).
 - The hash is calculated over the decompressed typed representation, **not** the compressed file bytes.
 - The representation encodes object type, payload length, NUL separator, and payload, so the payload can be recovered without Git.
-- **H4 still pending:** Duplicate writes have not been tested yet.
+- **H4 verified in Experiment 4:** Duplicate writes return the same object ID and leave one loose object file.
+
+
+## Experiment 4 — Repeated insertion and deduplication (verified)
+
+Actual terminal output:
+
+```text
+=== Before ===
+count: 1
+size: 4
+in-pack: 0
+packs: 0
+size-pack: 0
+prune-packable: 0
+garbage: 0
+size-garbage: 0
+
+=== Write identical content twice ===
+8d0e41234f24b6da002d962a26c2495ea16a425f
+8d0e41234f24b6da002d962a26c2495ea16a425f
+
+=== After ===
+count: 1
+size: 4
+in-pack: 0
+packs: 0
+size-pack: 0
+prune-packable: 0
+garbage: 0
+size-garbage: 0
+
+=== Object files ===
+.git/objects/8d/0e41234f24b6da002d962a26c2495ea16a425f
+```
+
+### Verified finding
+
+Two additional writes of the exact same Blob return the existing SHA-1 OID. The loose-object count and allocated storage accounting remain unchanged, and there is still only one object file.
+
+This establishes **persistent-storage deduplication for identical typed content** in this repository. It does not establish that Git performs no temporary writes internally.
+
+### Next investigation
+
+Create two differently named working-tree files with identical bytes, stage them, and inspect whether two Index entries can reference the same Blob OID. Observe the transition from an absent Index to a persisted Index without committing.

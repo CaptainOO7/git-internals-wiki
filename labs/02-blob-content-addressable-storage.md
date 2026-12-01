@@ -1,6 +1,6 @@
 # Lab 02 — Blob and Content-Addressable Storage
 
-**Status:** Experiment 1 executed; object identity independently reproduced; on-disk state inspection pending.  
+**Status:** Experiments 1 and 2 verified; raw byte inspection pending.  
 **Environment:** Apple Git 2.54.0, macOS, SHA-1 repository.  
 **Sandbox:** `~/git-internals-lab`
 
@@ -65,9 +65,47 @@ printf '\n=== Branch ref ===\n'
 test -e .git/refs/heads/main && echo 'main ref present' || echo 'main ref absent'
 ```
 
-## Verified findings (on-disk)
+## Experiment 2 — On-disk inspection (verified 2026-12-01)
 
-Pending user terminal output.
+User-provided terminal evidence:
+
+```text
+$ git cat-file -t 8d0e41234f24b6da002d962a26c2495ea16a425f
+blob
+$ git cat-file -s 8d0e41234f24b6da002d962a26c2495ea16a425f
+10
+$ git cat-file -p 8d0e41234f24b6da002d962a26c2495ea16a425f
+hello git
+$ ls -l .git/objects/8d/0e41234f24b6da002d962a26c2495ea16a425f
+-r--------  1 egonever  staff  26  1 Dec 17:19 .git/objects/8d/0e41234f24b6da002d962a26c2495ea16a425f
+$ git count-objects -v
+count: 1
+size: 4
+in-pack: 0
+packs: 0
+size-pack: 0
+prune-packable: 0
+garbage: 0
+size-garbage: 0
+$ git status --short --branch
+## No commits yet on main
+$ test -e .git/index && echo 'Index exists' || echo 'Index absent'
+Index absent
+$ test -e .git/refs/heads/main && echo 'main ref exists' || echo 'main ref absent'
+main ref absent
+```
+
+## Verified findings
+
+1. **H1 verified:** A Blob object was written and can be read even though the Index is absent and the branch remains unborn. The status output shows no working-tree files.
+2. **H2 verified:** Git's object ID exactly matches the independent hash of the type/length-prefixed content.
+3. **H3 partly verified:** The loose object exists under `.git/objects/8d/0e41234...` and is 26 bytes long. Its compressed byte representation has not yet been decompressed directly, so that part awaits Experiment 3.
+4. **H4 pending:** Equal-content deduplication has not yet been tested by repeating the write.
+
+**Size distinctions:** `git cat-file -s` reports a 10-byte payload. `ls -l` reports a 26-byte compressed on-disk file. `git count-objects -v` reports `size: 4` in KiB for storage-accounting purposes; this is not a logical object length.
+
+**Reachability:** No existing branch ref or commit points to the Blob. Its presence in the database does not establish that it is reachable from a Git reference. It may eventually be garbage-collected subject to Git's retention rules.
+
 
 ## Notes
 

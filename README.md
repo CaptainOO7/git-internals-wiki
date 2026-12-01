@@ -30,7 +30,7 @@ The local experiment directory was confirmed empty before initialization. For re
 | Lab | Topic | Status |
 | --- | --- | --- |
 | 01 | Repository initialization, HEAD, refs, and empty object database | Questions prepared |
-| 02 | Blob objects, object encoding, hashing, and deduplication | Planned |
+| 02 | Blob objects, object encoding, hashing, and deduplication | In progress |
 | 03 | Index format, staging, stat cache, and conflict stages | Planned |
 | 04 | Tree objects, snapshots, and structural sharing | Planned |
 | 05 | Commit identity, parents, and Merkle DAG | Planned |
@@ -45,6 +45,7 @@ The local experiment directory was confirmed empty before initialization. For re
 ## Labs
 
 - [Lab 01 — Repository Initialization](labs/01-repository-initialization.md)
+- [Lab 02 — Blob and Content-Addressable Storage](labs/02-blob-content-addressable-storage.md)
 
 ## Important distinction
 

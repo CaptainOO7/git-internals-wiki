@@ -1,6 +1,6 @@
 # Lab 03 — Index and Staging
 
-**Status:** Experiment 1 verified; binary format inspection pending.  
+**Status:** Experiments 1 and 2 verified; Working Tree vs Index behavior pending.  
 **Environment:** Apple Git 2.54.0, macOS, SHA-1 object format.
 
 ## Questions
@@ -75,6 +75,55 @@ The size of 176 bytes is consistent with Index v2, assuming a 12-byte header, tw
 
 The version and entry layout must be checked against the actual binary bytes; size alone does not establish the file format.
 
-## Experiment 2 — Inspect Index binary representation
 
-Pending user execution and evidence. Check `DIRC` signature, version, count, entry lengths, paths, OIDs and trailing SHA-1.
+## Experiment 2 — Decode the binary Index (verified 2026-12-01)
+
+The user executed a read-only Python decoder against the actual `.git/index` file. The script parsed the 12-byte header, two entries, and trailing checksum.
+
+### Actual terminal output
+
+```text
+=== Index header ===
+Signature: b'DIRC'
+Version: 2
+Entry count: 2
+Total bytes: 176
+
+=== Index entries ===
+Entry 1:
+  Path: a.txt
+  OID: 8d0e41234f24b6da002d962a26c2495ea16a425f
+  Mode: 0o100644
+  Stage: 0
+  Entry bytes: 72
+Entry 2:
+  Path: b.txt
+  OID: 8d0e41234f24b6da002d962a26c2495ea16a425f
+  Mode: 0o100644
+  Stage: 0
+  Entry bytes: 72
+
+=== Checksum ===
+Stored: fa5b373e2db3009916d71a5674218f670f5a68d7
+Computed: fa5b373e2db3009916d71a5674218f670f5a68d7
+Match: True
+Entries end at offset: 156
+Checksum begins at: 156
+```
+
+### Verified findings
+
+1. The Index uses the `DIRC` signature and version **2** in this repository.
+2. The header reports **two entries**, each encoding a distinct file path but referencing the same Blob OID.
+3. Each entry occupies 72 bytes: 40 bytes stat data, 20 bytes SHA-1 OID, 2 bytes flags, and 10 bytes for a NUL-terminated five-byte pathname plus padding.
+4. The 176-byte file layout is **12-byte header + 72-byte entry + 72-byte entry + 20-byte checksum**. Entries finish at offset 156, exactly where the checksum starts.
+5. SHA-1 over all bytes before the trailer exactly matches the 20-byte stored checksum.
+6. The two paths appear in alphabetical order. This observation is consistent with the index-format sorting rule, but this two-entry test alone cannot establish that rule universally.
+
+### Remaining questions
+
+- What stat metadata values are stored, and how are they used by `git status`?
+- How does changing a file *without staging* affect Working Tree, Index, and Blob objects?
+- How does a staged modification change the Index entry's OID?
+- How does `git write-tree` convert the flat Index into immutable Tree objects?
+

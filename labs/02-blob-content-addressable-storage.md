@@ -1,6 +1,6 @@
 # Lab 02 — Blob and Content-Addressable Storage
 
-**Status:** Experiments 1 and 2 verified; raw byte inspection pending.  
+**Status:** Experiments 1–3 verified; deduplication pending.  
 **Environment:** Apple Git 2.54.0, macOS, SHA-1 repository.  
 **Sandbox:** `~/git-internals-lab`
 
@@ -110,3 +110,39 @@ main ref absent
 ## Notes
 
 Git also supports SHA-256-format repositories; this lab deliberately uses SHA-1 for reproducibility.
+
+
+## Experiment 3 — Independent raw byte decoding (verified 2026-12-01)
+
+The user read the loose object with Python, decompressed it with `zlib`, and independently recomputed SHA-1 with `hashlib`.
+
+Observed terminal output:
+
+```text
+=== Compressed object ===
+Size: 26 bytes
+Hex: 78014bcac94f52303460c848cdc9c95748cf2ce10200364105a3
+
+=== Decompressed object ===
+Size: 18 bytes
+Representation: b'blob 10\x00hello git\n'
+Hex: 626c6f622031300068656c6c6f206769740a
+
+=== Independent SHA-1 verification ===
+Computed: 8d0e41234f24b6da002d962a26c2495ea16a425f
+Expected: 8d0e41234f24b6da002d962a26c2495ea16a425f
+Match: True
+
+=== Object components ===
+Header: b'blob 10'
+Payload: b'hello gi
+```
+
+The submitted log was truncated in its final payload line. The complete decoded representation and hex above independently establish the payload, so no missing output was inferred.
+
+### Findings
+
+- **H3 fully verified:** The 26-byte loose object is zlib-compressed and decompresses to exactly `blob 10\0hello git\n` (18 bytes).
+- The hash is calculated over the decompressed typed representation, **not** the compressed file bytes.
+- The representation encodes object type, payload length, NUL separator, and payload, so the payload can be recovered without Git.
+- **H4 still pending:** Duplicate writes have not been tested yet.

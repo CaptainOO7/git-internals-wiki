@@ -1,0 +1,74 @@
+# Lab 02 — Blob and Content-Addressable Storage
+
+**Status:** Experiment 1 executed; object identity independently reproduced; on-disk state inspection pending.  
+**Environment:** Apple Git 2.54.0, macOS, SHA-1 repository.  
+**Sandbox:** `~/git-internals-lab`
+
+## Questions to investigate
+
+1. Can Git create a Blob without any Working Tree file, Index entry, or Commit?
+2. Is a Blob ID the hash of raw file bytes, or of a typed and length-prefixed object representation?
+3. Where does Git store loose objects, and how are their bytes encoded?
+4. Does writing identical content twice create a second object?
+5. What changes when we stage the same data using `git add`?
+
+## Hypotheses
+
+- H1: `git hash-object -w --stdin` creates an object without staging or committing.
+- H2: SHA-1 is computed over `blob <size>\0<content>`, not merely the raw content.
+- H3: A loose object is stored in a compressed file under `.git/objects/<first-two-hex>/<remaining-hex>`.
+- H4: Equal typed content will yield the same OID and can be deduplicated.
+
+## Experiment 1 — Create a Blob
+
+User executed:
+
+```console
+% printf 'hello git\n' | git hash-object -w --stdin
+8d0e41234f24b6da002d962a26c2495ea16a425f
+```
+
+The payload `hello git\n` is 10 bytes. A Git Blob's logical hash input is:
+
+```text
+blob 10\0hello git\n
+```
+
+Here, `\0` denotes one NUL byte and `\n` one newline byte.
+
+Independent SHA-1 checks (not yet run on the user's Mac):
+
+| Input | SHA-1 |
+| --- | --- |
+| Raw `hello git\n` | `d6a96ae3b442218a91512b9e1c57b9578b487a0b` |
+| Git-encoded `blob 10\0hello git\n` | `8d0e41234f24b6da002d962a26c2495ea16a425f` |
+
+**Finding:** H2 is supported by an independent exact hash match. Git returned an object ID after the write command; we have not yet inspected the local object file, index, or refs. Do not infer more from this single output.
+
+## Next read-only inspection
+
+```bash
+oid=8d0e41234f24b6da002d962a26c2495ea16a425f
+printf '\n=== Object type and size ===\n'
+git cat-file -t "$oid"
+git cat-file -s "$oid"
+printf '\n=== Object payload ===\n'
+git cat-file -p "$oid"
+printf '\n=== Loose object file ===\n'
+ls -l ".git/objects/${oid:0:2}/${oid:2}"
+printf '\n=== Object count ===\n'
+git count-objects -v
+printf '\n=== Worktree and staging ===\n'
+git status --short --branch
+test -e .git/index && echo 'index present' || echo 'index absent'
+printf '\n=== Branch ref ===\n'
+test -e .git/refs/heads/main && echo 'main ref present' || echo 'main ref absent'
+```
+
+## Verified findings (on-disk)
+
+Pending user terminal output.
+
+## Notes
+
+Git also supports SHA-256-format repositories; this lab deliberately uses SHA-1 for reproducibility.

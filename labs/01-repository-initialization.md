@@ -1,6 +1,6 @@
 # Lab 01 — Repository Initialization
 
-**Status:** Experiment 1 verified; follow-up pending  
+**Status:** Experiments 1 and 2 verified; first-object experiment pending  
 **Environment:** macOS, zsh, Apple Git 2.54.0 (`/usr/bin/git`)  
 **Sandbox:** `~/git-internals-lab` (confirmed empty before initialization)
 
@@ -99,7 +99,29 @@ The directory listing shows `.git/config`, `.git/description`, `.git/HEAD`, samp
 4. **H4 supported:** An initialized repository needs no commit graph; its metadata and unborn `HEAD` reference suffice.
 5. **Object format verified:** SHA-1.
 
-**Scope:** These findings were observed on Apple Git 2.54.0. We have not yet executed `git show-ref` or `git rev-parse --verify HEAD`, so their behavior remains unverified.
+**Scope:** These findings were observed on Apple Git 2.54.0.
+
+### Experiment 2 — Symbolic name versus object resolution (verified)
+
+Actual terminal output:
+
+```text
+$ git symbolic-ref HEAD
+refs/heads/main
+
+$ git rev-parse --verify HEAD
+fatal: Needed a single revision
+Exit code: 128
+
+$ git show-ref
+Exit code: 1
+
+$ git status --short --branch
+## No commits yet on main
+```
+
+**Verified:** `HEAD` can be a syntactically valid symbolic reference (`refs/heads/main`) even though no target branch ref or commit object exists. Name resolution succeeds, while object resolution fails. The repository remains valid and `git status` reports its unborn branch. `git show-ref` finds no refs. Exit statuses above were observed directly, not inferred.
+
 
 **Interpretation:** A branch name displayed in the shell prompt is not proof that an actual branch reference points to a commit. `HEAD` may name a non-existent branch reference before the first commit.
 

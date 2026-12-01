@@ -1,6 +1,6 @@
 # Lab 03 — Index and Staging
 
-**Status:** Experiments 1–3 verified; staging a modified file pending.  
+**Status:** Experiments 1–4 verified; Tree construction next.  
 **Environment:** Apple Git 2.54.0, macOS, SHA-1 object format.
 
 ## Questions
@@ -199,3 +199,56 @@ size-garbage: 0
 ### Next experiment
 
 Stage only `a.txt` and inspect whether its Index OID changes while `b.txt` continues referencing `8d0e412...`, and whether the object count increases to two.
+
+
+## Experiment 4 — Stage modified file (verified 2026-12-01)
+
+Command executed: `git add a.txt`, followed by Index, object count, status and diff inspections.
+
+Actual evidence:
+
+```text
+=== Index entries ===
+100644 8f14ffa56a7df40928634c7f467c952d7900c83f 0	a.txt
+100644 8d0e41234f24b6da002d962a26c2495ea16a425f 0	b.txt
+
+=== Object database ===
+count: 2
+size: 8
+in-pack: 0
+packs: 0
+
+=== Git status ===
+## No commits yet on main
+A  a.txt
+A  b.txt
+
+=== Unstaged diff ===
+[empty]
+
+=== Staged diff ===
+diff --git a/a.txt b/a.txt
+new file mode 100644
+index 0000000..8f14ffa
+--- /dev/null
++++ b/a.txt
+@@ -0,0 +1 @@
++hello git modified
+
+=== Object types ===
+blob
+Blob
+```
+
+### Verified findings
+
+- **H1:** A second Blob was created. Both object-type queries returned `blob` (the second was capitalized in the user's copied output as `Blob`; object ID and count corroborate the interpretation).
+- **H2:** `a.txt` now references `8f14ffa56a7df40928634c7f467c952d7900c83f`.
+- **H3:** `b.txt` still references `8d0e41234f24b6da002d962a26c2495ea16a425f`.
+- **H4:** Loose-object count increased from 1 to 2; `size` from 4 to 8 KiB.
+- **H5:** `main` remains unborn; no Commit yet. Given only two Blob objects, no Tree object was created in this experiment.
+- Unstaged diff became empty; cached diff reflects the staged content as a newly added file against the unborn HEAD.
+
+## Next experiment — Turn Index into Tree
+
+Investigate `git write-tree`: predict the root Tree OID, examine the Tree entries, count the new objects, and confirm no Commit or branch ref is created.

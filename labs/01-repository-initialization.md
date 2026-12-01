@@ -1,6 +1,6 @@
 # Lab 01 — Repository Initialization
 
-**Status:** Questions prepared; experiment not yet executed  
+**Status:** Experiment 1 verified; follow-up pending  
 **Environment:** macOS, zsh, Apple Git 2.54.0 (`/usr/bin/git`)  
 **Sandbox:** `~/git-internals-lab` (confirmed empty before initialization)
 
@@ -66,13 +66,42 @@ printf '\n--- object format ---\n'
 git rev-parse --show-object-format
 ```
 
-## Evidence
+## Evidence — Experiment 1 (2026-12-01)
 
-**Pending:** Paste terminal output after executing the experiment.
+The user ran `git init --object-format=sha1 --initial-branch=main`, which reported successful initialization in `/Users/egonever/git-internals-lab/.git/`.
+
+Selected read-only inspection results:
+
+```text
+.git/HEAD: ref: refs/heads/main
+git symbolic-ref HEAD: refs/heads/main
+refs/heads/main does not exist
+.git/index does not exist
+git count-objects -v:
+count: 0
+size: 0
+in-pack: 0
+packs: 0
+size-pack: 0
+prune-packable: 0
+garbage: 0
+size-garbage: 0
+git rev-parse --show-object-format: sha1
+```
+
+The directory listing shows `.git/config`, `.git/description`, `.git/HEAD`, sample hooks, `.git/info/exclude`, empty `.git/objects/{info,pack}` directories and `.git/refs/{heads,tags}` directories. No Index file or branch-ref file was present.
 
 ## Verified findings
 
-**Pending:** To be written after inspecting evidence, including any differences from hypotheses.
+1. **H1 supported:** The repository initialized with no loose objects or packfiles (`count: 0`, `in-pack: 0`, `packs: 0`).
+2. **H2 supported:** `HEAD` is a symbolic reference to `refs/heads/main`; the target branch file does not yet exist. This is the **unborn branch** state.
+3. **H3 supported:** `.git/index` is absent after initialization. This does not imply that Git never uses an Index for an empty repository, just that this initial state has not persisted one.
+4. **H4 supported:** An initialized repository needs no commit graph; its metadata and unborn `HEAD` reference suffice.
+5. **Object format verified:** SHA-1.
+
+**Scope:** These findings were observed on Apple Git 2.54.0. We have not yet executed `git show-ref` or `git rev-parse --verify HEAD`, so their behavior remains unverified.
+
+**Interpretation:** A branch name displayed in the shell prompt is not proof that an actual branch reference points to a commit. `HEAD` may name a non-existent branch reference before the first commit.
 
 ## Open questions
 

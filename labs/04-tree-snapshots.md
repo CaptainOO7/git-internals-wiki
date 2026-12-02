@@ -1,6 +1,6 @@
 # Lab 04 — Tree Objects and Snapshot Construction
 
-**Status:** Experiment 1 verified; further binary and sharing tests pending.  
+**Status:** Experiments 1 and 2 verified; nested trees and structural sharing pending.  
 **Environment:** Apple Git 2.54.0 (macOS), SHA-1 repository.
 
 ## Questions to investigate
@@ -83,3 +83,47 @@ A Tree is an immutable, content-addressed directory snapshot. It does not contai
 - Independently decompress and parse the Tree's binary representation, noting that Tree entries store **binary** OIDs and no per-entry stat cache.
 - Repeat `git write-tree` to test stable content-addressed identity.
 - Introduce nested directories and modify one subtree to observe structural sharing.
+
+
+## Experiment 2 — Independent Tree binary decoding (verified 2026-12-02)
+
+The user decompressed the loose Tree object using Python `zlib`, parsed the entries from the raw binary payload, and independently calculated SHA-1.
+
+### Actual evidence
+
+```text
+=== Tree header ===
+Header: b'tree 66'
+Payload bytes: 66
+
+=== Tree entries ===
+a.txt: mode=100644, oid=8f14ffa56a7df40928634c7f467c952d7900c83f
+b.txt: mode=100644, oid=8d0e41234f24b6da002d962a26c2495ea16a425f
+
+Entry count: 2
+
+=== SHA-1 verification ===
+Computed: 730b79ad0493ae54dcc3589ca6c0ff4951cb5bc4
+Expected: 730b79ad0493ae54dcc3589ca6c0ff4951cb5bc4
+Match: True
+
+=== Raw payload ===
+b'100644 a.txt\x00\x8f\x14\xff\xa5j}\xf4\t(cL\x7fF|\x95-y\x00\xc8?100644 b.txt\x00\x8d\x0eA#O$\xb6\xda\x00-\x96*&\xc2I^\xa1jB_'
+```
+
+### Verified findings
+
+1. The uncompressed Tree header is `tree 66`, so the payload contains exactly 66 bytes.
+2. There are two entries; each has the 6-byte mode `100644`, one separating space, a five-byte name, one NUL byte, and a 20-byte binary object ID: **33 bytes per entry**.
+3. The uncompressed whole object is **74 bytes**: `tree 66` (7), NUL (1), payload (66).
+4. The independently computed SHA-1 exactly matches the expected Tree OID `730b79ad0493ae54dcc3589ca6c0ff4951cb5bc4`.
+5. The decoded entries have modes, filenames, and OIDs but no file timestamps, inode IDs or stat-cache fields. (The observed Tree entries are plain Blob references.)
+6. The Tree stores entry object IDs as **binary** 20-byte values rather than the 40-character hexadecimal display form.
+
+### Comparison with Index v2
+
+The same two files occupied **176 bytes** in the serialized Index v2, compared with **74 uncompressed bytes** for the Tree object. Unlike Tree entries, Index entries retain stat metadata and conflict-stage flags, and use 8-byte alignment.
+
+### Next investigation
+
+Test whether repeated `git write-tree` reuses the identical immutable root Tree, then create nested directories and observe how subtrees are referenced and shared.

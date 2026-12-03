@@ -1,6 +1,6 @@
 # Lab 04 — Tree Objects and Snapshot Construction
 
-**Status:** Experiments 1 and 2 verified; nested trees and structural sharing pending.  
+**Status:** Experiments 1–3 baseline verified; changed-subtree structural sharing pending.  
 **Environment:** Apple Git 2.54.0 (macOS), SHA-1 repository.
 
 ## Questions to investigate
@@ -172,3 +172,40 @@ git count-objects -v
 ```
 
 Next: modify only `src/main.py`, stage, write a new root Tree, and compare `src` and `docs` subtree IDs.
+
+
+## Experiment 3 — Nested baseline completed (verified from user output)
+
+Follow-up inspection succeeded:
+
+```text
+=== src subtree ===
+100644 blob c5acf24b3c00fcc2066cc29e25a6b9a2e1d46eba	main.py
+
+=== docs subtree ===
+100644 blob 25f8d456418b555cb9ee864a8ebbfd908b96e3ee	README.md
+
+=== Object count ===
+count: 8
+size: 32
+in-pack: 0
+packs: 0
+size-pack: 0
+prune-packable: 0
+garbage: 0
+size-garbage: 0
+
+=== Repeat git write-tree ===
+2db6464748c63e4c37e7bdf555db61fc528857f0
+```
+
+### Verified findings
+
+- The `src` Tree references exactly the observed `main.py` Blob and the `docs` Tree references the observed `README.md` Blob.
+- The eight loose objects are accountable as **4 Blobs and 4 Trees**: `8d0e412`, `8f14ffa`, `25f8d456`, `c5acf24b` (Blobs) and `730b79ad`, `5c1ca5a8`, `6ebd67f0`, `2db64647` (Trees).
+- Repeating `git write-tree` on the unchanged Index returned the identical root ID. The count of eight was measured *before* the repeated write; a post-repeat count is still needed to independently verify that no additional physical object appeared.
+- This establishes stable content addressing for the complete Tree, but **cross-snapshot structural sharing** (unchanged subtree referenced by different root snapshots) remains to be tested.
+
+### Next: Change one subtree
+
+Modify and stage only `src/main.py`, construct a new root Tree, and compare IDs of `src`, `docs`, and the root against this baseline.

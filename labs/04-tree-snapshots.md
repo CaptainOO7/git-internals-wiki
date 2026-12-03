@@ -127,3 +127,48 @@ The same two files occupied **176 bytes** in the serialized Index v2, compared w
 ### Next investigation
 
 Test whether repeated `git write-tree` reuses the identical immutable root Tree, then create nested directories and observe how subtrees are referenced and shared.
+
+
+## Experiment 3 — Nested directory Tree creation (partially verified 2026-12-03)
+
+User staged `src/main.py` and `docs/README.md` and ran `git write-tree`.
+
+### Actual observed evidence
+
+```text
+=== Index entries ===
+100644 8f14ffa56a7df40928634c7f467c952d7900c83f 0	a.txt
+100644 8d0e41234f24b6da002d962a26c2495ea16a425f 0	b.txt
+100644 25f8d456418b555cb9ee864a8ebbfd908b96e3ee 0	docs/README.md
+100644 c5acf24b3c00fcc2066cc29e25a6b9a2e1d46eba 0	src/main.py
+
+=== Construct Tree ===
+Root Tree v1: 2db6464748c63e4c37e7bdf555db61fc528857f0
+
+=== Tree hierarchy ===
+100644 blob 8f14ffa56a7df40928634c7f467c952d7900c83f	a.txt
+100644 blob 8d0e41234f24b6da002d962a26c2495ea16a425f	b.txt
+040000 tree 5c1ca5a8a11633f36994d47f8902c9f4322de773	docs
+040000 tree 6ebd67f05cb4f76ec4b496e157e8358cb2d7a3e5	src
+
+=== src subtree ===
+zsh: bad substitution
+```
+
+### Verified findings
+
+- The root Tree points to existing Blobs for `a.txt`, `b.txt`, and new child Trees for `docs` and `src`.
+- The two new files were staged and their Blob IDs recorded.
+- The command `git ls-tree "$tree_v1:src"` failed in zsh because the colon was interpreted in parameter expansion. Use `git ls-tree "${tree_v1}:src"`, or the literal root Tree ID.
+- Subtree contents, final object count, and repeated-write deduplication have **not yet** been independently inspected in this experiment.
+
+### Next command
+
+```bash
+root=2db6464748c63e4c37e7bdf555db61fc528857f0
+git ls-tree "${root}:src"
+git ls-tree "${root}:docs"
+git count-objects -v
+```
+
+Next: modify only `src/main.py`, stage, write a new root Tree, and compare `src` and `docs` subtree IDs.

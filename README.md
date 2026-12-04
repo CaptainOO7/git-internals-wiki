@@ -32,8 +32,8 @@ The local experiment directory was confirmed empty before initialization. For re
 | 01 | Repository initialization, HEAD, refs, and empty object database | Initial experiments verified |
 | 02 | Blob objects, object encoding, hashing, and deduplication | In progress |
 | 03 | Index format, staging, stat cache, and conflict stages | In progress |
-| 04 | Tree objects, snapshots, and structural sharing | In progress |
-| 05 | Commit identity, parents, and Merkle DAG | Planned |
+| 04 | Tree objects, snapshots, and structural sharing | Verified |
+| 05 | Commit identity, parents, and Merkle DAG | Questions prepared |
 | 06 | Branches, symbolic refs, HEAD, and detached HEAD | Planned |
 | 07 | Reset, restore, and the three-tree model | Planned |
 | 08 | Fast-forward, three-way merge, and conflict resolution | Planned |
@@ -48,6 +48,7 @@ The local experiment directory was confirmed empty before initialization. For re
 - [Lab 02 — Blob and Content-Addressable Storage](labs/02-blob-content-addressable-storage.md)
 - [Lab 03 — Index and Staging](labs/03-index-and-staging.md)
 - [Lab 04 — Tree Objects and Snapshot Construction](labs/04-tree-snapshots.md)
+- [Lab 05 — Commit Identity and DAG](labs/05-commit-identity-and-dag.md)
 
 ## Important distinction
 

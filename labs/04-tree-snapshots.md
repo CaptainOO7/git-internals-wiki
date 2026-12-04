@@ -1,6 +1,6 @@
 # Lab 04 — Tree Objects and Snapshot Construction
 
-**Status:** Experiments 1–3 baseline verified; changed-subtree structural sharing pending.  
+**Status:** Experiments 1–4 verified; structural sharing confirmed.  
 **Environment:** Apple Git 2.54.0 (macOS), SHA-1 repository.
 
 ## Questions to investigate
@@ -209,3 +209,60 @@ size-garbage: 0
 ### Next: Change one subtree
 
 Modify and stage only `src/main.py`, construct a new root Tree, and compare IDs of `src`, `docs`, and the root against this baseline.
+
+
+## Experiment 4 — Structural sharing between two root snapshots (verified 2026-12-04)
+
+Changed only `src/main.py` from version 1 to version 2, staged that path, and built a new root Tree.
+
+### Actual user evidence
+
+```text
+=== Create new root Tree ===
+Root v2: 3c85273ac17a0dac3c955cfabe15cdbe960e1c48
+
+=== Compare root Trees ===
+100644 blob 8f14ffa56a7df40928634c7f467c952d7900c83f a.txt
+100644 blob 8d0e41234f24b6da002d962a26c2495ea16a425f b.txt
+040000 tree 5c1ca5a8a11633f36994d47f8902c9f4322de773 docs
+040000 tree 6ebd67f05cb4f76ec4b496e157e8358cb2d7a3e5 src
+100644 blob 8f14ffa56a7df40928634c7f467c952d7900c83f a.txt
+100644 blob 8d0e41234f24b6da002d962a26c2495ea16a425f b.txt
+040000 tree 5c1ca5a8a11633f36994d47f8902c9f4322de773 docs
+040000 tree 55fae2627cbdd7242be17cb70dc597f3a6d393af src
+
+=== Compare src subtrees ===
+100644 blob c5acf24b3c00fcc2066cc29e25a6b9a2e1d46eba main.py
+100644 blob 628cf868ba9a722a16ebe077c400e05743ad946a main.py
+
+=== Compare docs subtrees ===
+100644 blob 25f8d456418b555cb9ee864a8ebbfd908b96e3ee README.md
+100644 blob 25f8d456418b555cb9ee864a8ebbfd908b96e3ee README.md
+
+=== Object counts ===
+count: 11
+size: 44
+in-pack: 0
+packs: 0
+size-pack: 0
+prune-packable: 0
+garbage: 0
+size-garbage: 0
+```
+
+### Verified findings
+
+1. Root Tree changed from `2db6464748c63e4c37e7bdf555db61fc528857f0` to `3c85273ac17a0dac3c955cfabe15cdbe960e1c48`.
+2. Changed `src/main.py` produced Blob `628cf868ba9a722a16ebe077c400e05743ad946a` instead of `c5acf24b3c00fcc2066cc29e25a6b9a2e1d46eba`.
+3. Its ancestor `src/` Tree changed from `6ebd67f05cb4f76ec4b496e157e8358cb2d7a3e5` to `55fae2627cbdd7242be17cb70dc597f3a6d393af`.
+4. The unrelated `docs/` Tree remained exactly `5c1ca5a8a11633f36994d47f8902c9f4322de773`; the README Blob also retained `25f8d456418b555cb9ee864a8ebbfd908b96e3ee`.
+5. Root-level `a.txt` and `b.txt` retained their Blob IDs.
+6. Object count increased from **8 to 11**: exactly one new Blob and two new Trees. No packfiles exist.
+
+### Architectural conclusion
+
+Git's snapshots use immutable objects and **structural sharing**: a change to one leaf causes new objects along its ancestor path, while unrelated subtrees are referenced unchanged by different root Trees. The experiment proves logical object reuse; Packfile and delta compression are separate physical storage topics.
+
+### Next lab
+
+**Lab 05 — Commit identity and parent DAG.** Convert the current staged snapshot into the first Commit, then inspect the Commit object's `tree`, author, committer and message, and the transition from unborn `main` to a branch referencing that Commit.

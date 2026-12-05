@@ -33,9 +33,9 @@ The local experiment directory was confirmed empty before initialization. For re
 | 02 | Blob objects, object encoding, hashing, and deduplication | In progress |
 | 03 | Index format, staging, stat cache, and conflict stages | In progress |
 | 04 | Tree objects, snapshots, and structural sharing | Verified |
-| 05 | Commit identity, parents, and Merkle DAG | Questions prepared |
-| 06 | Branches, symbolic refs, HEAD, and detached HEAD | Planned |
-| 07 | Reset, restore, and the three-tree model | Planned |
+| 05 | Commit identity, parents, and Merkle DAG | Experiments 1–6 verified |
+| 06 | Branches, symbolic refs, HEAD, and detached HEAD | Experiments 1–5 verified |
+| 07 | Reset, restore, and the three-tree model | Experiment 1 published; in progress |
 | 08 | Fast-forward, three-way merge, and conflict resolution | Planned |
 | 09 | Rebase, cherry-pick, and history rewriting | Planned |
 | 10 | Reflog, reachability, garbage collection, and recovery | Planned |
@@ -49,6 +49,9 @@ The local experiment directory was confirmed empty before initialization. For re
 - [Lab 03 — Index and Staging](labs/03-index-and-staging.md)
 - [Lab 04 — Tree Objects and Snapshot Construction](labs/04-tree-snapshots.md)
 - [Lab 05 — Commit Identity and DAG](labs/05-commit-identity-and-dag.md)
+
+- [Lab 06 — Branch and HEAD](labs/06-branch-and-head.md)
+- [Lab 07 — Reset and Restore](labs/07-reset-and-restore.md)
 
 ## Important distinction
 

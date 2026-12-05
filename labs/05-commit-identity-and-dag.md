@@ -1,6 +1,6 @@
 # Lab 05 — Commit Identity and DAG
 
-**Status:** First and second Commits plus branch reference creation verified; divergence next.
+**Status:** Experiments 1–6 verified; divergent Commit DAG established.
 
 ## Baseline
 
@@ -362,3 +362,71 @@ packs: 0
 ### Next experiment
 
 Create one Commit exclusively on `feature`, then a separate Commit on `main`; verify the shared parent and divergent tips using `git log --all --graph`, `git merge-base`, and `git cat-file -p`.
+
+
+## Experiment 6 — Divergent Commit DAG (verified 2026-12-05)
+
+Actual user evidence:
+
+```text
+=== Current branch ===
+feature
+
+=== Commit on feature ===
+[feature 8873a46] Add feature implementation
+ 1 file changed, 1 insertion(+)
+ create mode 100644 feature.txt
+
+=== Switch to main ===
+Switched to branch 'main'
+
+=== Commit on main ===
+[main 6652915] Add mainline update
+ 1 file changed, 1 insertion(+)
+ create mode 100644 mainline.txt
+
+=== Complete Commit DAG ===
+* 8873a46 (feature) Add feature implementation
+| * 6652915 (HEAD -> main) Add mainline update
+|/
+* 1a901c6 Update main.py to version 3
+* 0191870 Initial snapshot
+
+=== Branch tips ===
+8873a461e90d8c116e0e8276d6acc9bce1144648 refs/heads/feature
+6652915db7c886b009c26819f23ec87772c33354 refs/heads/main
+
+=== Common ancestor ===
+1a901c63a8384c2cad0c0cea599b61f869166b98
+
+=== Parent of feature tip ===
+1a901c63a8384c2cad0c0cea599b61f869166b98
+
+=== Parent of main tip ===
+1a901c63a8384c2cad0c0cea599b61f869166b98
+
+=== Object database ===
+count: 22
+size: 88
+in-pack: 0
+packs: 0
+size-pack: 0
+prune-packable: 0
+garbage: 0
+size-garbage: 0
+
+=== Working Tree status ===
+## main
+```
+
+### Verified findings
+
+- Both new commits have the exact same parent, and branch references advance independently.
+- The common ancestor returned by `git merge-base main feature` is the shared parent.
+- The graph has four commits with divergent tips; the original two commits remain in history.
+- Loose objects increased from 16 to 22, consistent with two Blobs, two root Trees and two Commits. Individual new Blob and Tree IDs have not yet been inventoried.
+- Current branch is main and status is clean.
+
+### Next investigation
+
+Before merging or rewriting history, inspect branch switching and detached HEAD to distinguish changes to symbolic references, Index and Working Tree from object allocation. Preserve both divergent branch tips for later merge and rebase experiments.

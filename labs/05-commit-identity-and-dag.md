@@ -1,6 +1,6 @@
 # Lab 05 — Commit Identity and DAG
 
-**Status:** First Commit verified; unexpected object count under investigation.
+**Status:** First Commit verified; extra objects attributed by user to watcher tests; cleanup not yet performed.
 
 ## Baseline
 
@@ -89,3 +89,63 @@ size-garbage: 0
 ### Next inspection
 
 Inventory loose-object types and IDs, compare to the known objects, inspect `git log --all` and reflog, without modifying the repo. Then decode the Commit's raw bytes independently.
+
+
+## Experiment 2 — Object inventory (verified 2026-12-05)
+
+User reports that the extra objects resulted from testing their Git watcher.
+
+### Observed object inventory
+
+```text
+0191870848c0a95dd27965b3c445263b949d3ef8 commit 195
+25f8d456418b555cb9ee864a8ebbfd908b96e3ee blob 16
+2c1b97610a5a69e0a0d8ac5c31613668580de23c blob 5
+2db6464748c63e4c37e7bdf555db61fc528857f0 tree 127
+3b0086f91c1a7ada05abf5a09e044c59b8be890f blob 4
+3c85273ac17a0dac3c955cfabe15cdbe960e1c48 tree 127
+45b983be36b73c0788dc9cbcb76cbb80fc7bb057 blob 3
+55fae2627cbdd7242be17cb70dc597f3a6d393af tree 35
+5626abf0f72e58d7a153368ba57db4c673c0e171 blob 4
+5c1ca5a8a11633f36994d47f8902c9f4322de773 tree 37
+5ccbbfabaa39c27d1d97ebf784fc1ee74c9515cf blob 25
+628cf868ba9a722a16ebe077c400e05743ad946a blob 19
+6ebd67f05cb4f76ec4b496e157e8358cb2d7a3e5 tree 35
+71ec4bb568a700001aa2671da09d374180c5c8db blob 22
+730b79ad0493ae54dcc3589ca6c0ff4951cb5bc4 tree 66
+8d0e41234f24b6da002d962a26c2495ea16a425f blob 10
+8f14ffa56a7df40928634c7f467c952d7900c83f blob 19
+9af407fc42ea9ecff4ff4ef8590abe1b6e5659b0 blob 22
+a86ffb303d0dc3bafc572bb0d163a4afaae8d451 blob 22
+b2cde1851fb7895abe2b793cbb71947c01e5c7fd blob 6
+bb27dc8efe9930d324956606ddd355a832183cd3 blob 22
+c5acf24b3c00fcc2066cc29e25a6b9a2e1d46eba blob 19
+f719efd430d52bcfc8566a43b2eb655688d38871 blob 4
+
+=== Commit history ===
+* 0191870 (HEAD -> main) Initial snapshot
+
+=== Reflog ===
+0191870 (HEAD -> main) refs/heads/main@{0}: commit (initial): Initial snapshot
+0191870 (HEAD -> main) HEAD@{0}: commit (initial): Initial snapshot
+
+=== HEAD snapshot ===
+100644 blob 8f14ffa56a7df40928634c7f467c952d7900c83f a.txt
+100644 blob 8d0e41234f24b6da002d962a26c2495ea16a425f b.txt
+100644 blob 25f8d456418b555cb9ee864a8ebbfd908b96e3ee docs/README.md
+100644 blob 628cf868ba9a722a16ebe077c400e05743ad946a src/main.py
+
+=== Object count ===
+count: 23
+size: 92
+in-pack: 0
+packs: 0
+```
+
+### Accounting
+
+- Original experiments produced **5 Blobs and 6 Trees** (11 objects).
+- The initial Commit added one known Commit object `0191870848c0a95dd27965b3c445263b949d3ef8`.
+- The inventory contains **11 additional Blobs** not present in the known experiment baseline. The user identifies these as watcher-test artifacts.
+- **Do not delete all unreachable objects:** earlier Tree and Blob snapshots were intentionally created for the lab and should be preserved.
+- Proposed safe cleanup: only the eleven explicitly inventoried candidate Blob IDs, after checking they are loose, have type `blob`, and are not referenced by Git refs, reflogs, or the Index. No deletion has been executed in this chat.

@@ -1,6 +1,6 @@
 # Lab 05 — Commit Identity and DAG
 
-**Status:** First Commit and targeted object cleanup verified; raw Commit decoding next.
+**Status:** First Commit and binary encoding verified; second Commit/parent DAG pending.
 
 ## Baseline
 
@@ -198,3 +198,56 @@ dangling tree 730b79ad0493ae54dcc3589ca6c0ff4951cb5bc4
 ### Next: Independently decode and hash the Commit
 
 Read and zlib-decompress the loose Commit, validate its typed header and payload length, parse the `tree`, `author`, and `committer` fields, and compare SHA-1 to the Commit OID without rewriting the repository.
+
+
+## Experiment 3 — Decode the first Commit (verified 2026-12-05)
+
+The user independently read and decompressed the loose Commit with Python's `zlib`, parsed the header and fields, and recomputed SHA-1 with `hashlib`.
+
+### Actual output
+
+```text
+=== Commit object encoding ===
+Compressed bytes: 140
+Uncompressed bytes: 206
+Header: b'commit 195'
+Payload length: 195
+
+=== Commit payload ===
+tree 3c85273ac17a0dac3c955cfabe15cdbe960e1c48
+author Git Internals Lab <lab@example.invalid> 1796440069 +0800
+committer Git Internals Lab <lab@example.invalid> 1796440069 +0800
+
+Initial snapshot
+
+=== Parsed headers ===
+b'tree 3c85273ac17a0dac3c955cfabe15cdbe960e1c48'
+b'author Git Internals Lab <lab@example.invalid> 1796440069 +0800'
+b'committer Git Internals Lab <lab@example.invalid> 1796440069 +0800'
+
+=== Parent references ===
+Parent count: 0
+
+=== Independent SHA-1 verification ===
+Computed: 0191870848c0a95dd27965b3c445263b949d3ef8
+Expected: 0191870848c0a95dd27965b3c445263b949d3ef8
+Match: True
+
+=== Header size validation ===
+Declared: 195
+Actual: 195
+Match: True
+```
+
+### Verified findings
+
+- Loose file size: 140 compressed bytes, decompressing to 206 bytes.
+- The full encoding is an 11-byte `commit 195\0` header followed by a 195-byte payload.
+- The root Commit has exactly zero `parent` headers.
+- The Tree field refers to the pre-existing root snapshot `3c85273ac17a0dac3c955cfabe15cdbe960e1c48`.
+- Author and committer both identify `Git Internals Lab <lab@example.invalid>` at Unix timestamp `1796440069` with offset `+0800`.
+- Independent SHA-1 of the decompressed bytes matches the stored Commit OID exactly.
+
+### Next experiment
+
+Create a second commit with one controlled file change. Verify one `parent` entry referencing root Commit `0191870848c0a95dd27965b3c445263b949d3ef8`, observe HEAD/branch movement, and compare Tree references.

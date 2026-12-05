@@ -1,6 +1,6 @@
 # Lab 05 — Commit Identity and DAG
 
-**Status:** First Commit verified; extra objects attributed by user to watcher tests; cleanup not yet performed.
+**Status:** First Commit and targeted object cleanup verified; raw Commit decoding next.
 
 ## Baseline
 
@@ -149,3 +149,52 @@ packs: 0
 - The inventory contains **11 additional Blobs** not present in the known experiment baseline. The user identifies these as watcher-test artifacts.
 - **Do not delete all unreachable objects:** earlier Tree and Blob snapshots were intentionally created for the lab and should be preserved.
 - Proposed safe cleanup: only the eleven explicitly inventoried candidate Blob IDs, after checking they are loose, have type `blob`, and are not referenced by Git refs, reflogs, or the Index. No deletion has been executed in this chat.
+
+
+## Experiment 2 — Targeted object cleanup completed (verified from user terminal output)
+
+After the first cleanup script had verified candidates but failed to read interactive input from a Python heredoc (EOFError, no deletions), the user ran a corrected noninteractive script that revalidated and deleted exactly the 11 previously identified loose watcher-test Blob files.
+
+### Actual output
+
+```text
+Verified 11 safe cleanup candidates.
+Deleted: 1b97610a5a69e0a0d8ac5c31613668580de23c
+Deleted: 0086f91c1a7ada05abf5a09e044c59b8be890f
+Deleted: b983be36b73c0788dc9cbcb76cbb80fc7bb057
+Deleted: 26abf0f72e58d7a153368ba57db4c673c0e171
+Deleted: cbbfabaa39c27d1d97ebf784fc1ee74c9515cf
+Deleted: ec4bb568a700001aa2671da09d374180c5c8db
+Deleted: f407fc42ea9ecff4ff4ef8590abe1b6e5659b0
+Deleted: 6ffb303d0dc3bafc572bb0d163a4afaae8d451
+Deleted: cde1851fb7895abe2b793cbb71947c01e5c7fd
+Deleted: 27dc8efe9930d324956606ddd355a832183cd3
+Deleted: 19efd430d52bcfc8566a43b2eb655688d38871
+
+=== Remaining object statistics ===
+count: 12
+size: 48
+in-pack: 0
+packs: 0
+size-pack: 0
+prune-packable: 0
+garbage: 0
+size-garbage: 0
+
+=== Repository integrity ===
+Checking ref database: 100% (1/1), done.
+dangling tree 2db6464748c63e4c37e7bdf555db61fc528857f0
+dangling tree 730b79ad0493ae54dcc3589ca6c0ff4951cb5bc4
+```
+
+### Findings
+
+- The 11 explicitly identified watcher-test Blobs were deleted after revalidating their types, loose-file existence, and absence from referenced objects and Index entries.
+- Object count returned from **23** to **12**, and storage accounting from **92 KiB** to **48 KiB**.
+- The connectivity check reported no missing objects or broken references.
+- The two dangling Trees are intentional products of earlier `git write-tree` experiments, with IDs `2db6464748c63e4c37e7bdf555db61fc528857f0` and `730b79ad0493ae54dcc3589ca6c0ff4951cb5bc4`. Preserve these as lab evidence. Dangling/unreachable objects are subject to future garbage collection unless retained by a reference.
+- The only Commit remains the initial Commit `0191870848c0a95dd27965b3c445263b949d3ef8`, referencing root Tree `3c85273ac17a0dac3c955cfabe15cdbe960e1c48`.
+
+### Next: Independently decode and hash the Commit
+
+Read and zlib-decompress the loose Commit, validate its typed header and payload length, parse the `tree`, `author`, and `committer` fields, and compare SHA-1 to the Commit OID without rewriting the repository.

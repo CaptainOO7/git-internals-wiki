@@ -1,6 +1,6 @@
 # Lab 05 — Commit Identity and DAG
 
-**Status:** First and second Commits verified; branching DAG next.
+**Status:** First and second Commits plus branch reference creation verified; divergence next.
 
 ## Baseline
 
@@ -308,3 +308,57 @@ size-garbage: 0
 ### Next experiment
 
 Create a feature branch from the current tip, make separate commits on feature and main, and inspect branch refs and divergent commit-parent relationships. Before that, optional read-only confirmation of the new child Tree and Blob IDs via `git ls-tree -r HEAD` and `git ls-tree HEAD:src`.
+
+
+## Experiment 5 — Lightweight branch creation (verified 2026-12-05)
+
+The user executed `git switch -c feature` at Commit `1a901c63a8384c2cad0c0cea599b61f869166b98`, then inspected HEAD, branch references, object counts, and the Commit graph.
+
+### Actual evidence
+
+```text
+=== Before branch creation ===
+* main 1a901c6 Update main.py to version 3
+count: 16
+size: 64
+in-pack: 0
+packs: 0
+
+=== Create and switch to feature ===
+Switched to a new branch 'feature'
+
+=== HEAD ===
+ref: refs/heads/feature
+refs/heads/feature
+
+=== Branch references ===
+1a901c63a8384c2cad0c0cea599b61f869166b98 refs/heads/feature
+1a901c63a8384c2cad0c0cea599b61f869166b98 refs/heads/main
+
+=== Resolve both branches ===
+1a901c63a8384c2cad0c0cea599b61f869166b98
+1a901c63a8384c2cad0c0cea599b61f869166b98
+
+=== Object database ===
+count: 16
+size: 64
+in-pack: 0
+packs: 0
+
+=== Commit graph ===
+* 1a901c6 (HEAD -> feature, main) Update main.py to version 3
+* 0191870 Initial snapshot
+```
+
+### Verified findings
+
+1. `git switch -c feature` created a new named branch reference pointing at the same Commit as `main`.
+2. `HEAD` is a symbolic ref to `refs/heads/feature`.
+3. Both branches resolve to the exact OID `1a901c63a8384c2cad0c0cea599b61f869166b98`.
+4. Loose object count and storage accounting are unchanged at 16 and 64 KiB, respectively. No new Blob, Tree, or Commit object was created.
+5. Both branch tips currently share the same existing two-Commit history.
+6. This does not imply Git made zero filesystem changes; the branch ref and symbolic HEAD were updated.
+
+### Next experiment
+
+Create one Commit exclusively on `feature`, then a separate Commit on `main`; verify the shared parent and divergent tips using `git log --all --graph`, `git merge-base`, and `git cat-file -p`.

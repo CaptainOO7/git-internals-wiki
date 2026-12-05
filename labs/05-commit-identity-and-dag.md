@@ -1,6 +1,6 @@
 # Lab 05 — Commit Identity and DAG
 
-**Status:** First Commit and binary encoding verified; second Commit/parent DAG pending.
+**Status:** First and second Commits verified; branching DAG next.
 
 ## Baseline
 
@@ -251,3 +251,60 @@ Match: True
 ### Next experiment
 
 Create a second commit with one controlled file change. Verify one `parent` entry referencing root Commit `0191870848c0a95dd27965b3c445263b949d3ef8`, observe HEAD/branch movement, and compare Tree references.
+
+
+## Experiment 4 — Second Commit and parent link (verified 2026-12-05)
+
+The user changed only `src/main.py` to `print("version 3")`, staged it, and created a second Commit. Their terminal screen was cleared, so the evidence below was reconstructed from read-only Git commands.
+
+### Actual observed evidence
+
+```text
+=== Commit graph ===
+* 1a901c6 (HEAD -> main) Update main.py to version 3
+* 0191870 Initial snapshot
+
+=== HEAD Commit ===
+tree a60cf460a14986b8ebbc25d7724da57a4601421e
+parent 0191870848c0a95dd27965b3c445263b949d3ef8
+author Git Internals Lab <lab@example.invalid> 1796441715 +0800
+committer Git Internals Lab <lab@example.invalid> 1796441715 +0800
+
+Update main.py to version 3
+
+=== Parent Commit ===
+0191870848c0a95dd27965b3c445263b949d3ef8
+
+=== Root Trees ===
+a60cf460a14986b8ebbc25d7724da57a4601421e
+3c85273ac17a0dac3c955cfabe15cdbe960e1c48
+
+=== Changed objects ===
+M	src/main.py
+
+=== Object database ===
+count: 16
+size: 64
+in-pack: 0
+packs: 0
+size-pack: 0
+prune-packable: 0
+garbage: 0
+size-garbage: 0
+
+=== Repository status ===
+## main
+```
+
+### Findings
+
+- A second Commit exists at `main` (abbreviated `1a901c6`) and contains exactly one `parent` line identifying root Commit `0191870848c0a95dd27965b3c445263b949d3ef8`.
+- The root Tree changed from `3c85273ac17a0dac3c955cfabe15cdbe960e1c48` to `a60cf460a14986b8ebbc25d7724da57a4601421e`.
+- `git diff-tree` lists only `src/main.py` as changed.
+- Loose object count increased from 12 to 16, consistent with 1 Blob + 2 Trees + 1 Commit; the new Blob and child Tree identities have not yet been directly inspected.
+- `HEAD` resolves to the new tip; `main` advances, while the root Commit remains in the graph.
+- `git status --short --branch` prints only `## main`, indicating a clean state. Previously untracked `git-watch.py` was not reported; the reason has not been investigated.
+
+### Next experiment
+
+Create a feature branch from the current tip, make separate commits on feature and main, and inspect branch refs and divergent commit-parent relationships. Before that, optional read-only confirmation of the new child Tree and Blob IDs via `git ls-tree -r HEAD` and `git ls-tree HEAD:src`.

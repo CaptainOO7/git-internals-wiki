@@ -35,8 +35,8 @@ The local experiment directory was confirmed empty before initialization. For re
 | 04 | Tree objects, snapshots, and structural sharing | Verified |
 | 05 | Commit identity, parents, and Merkle DAG | Experiments 1–6 verified |
 | 06 | Branches, symbolic refs, HEAD, and detached HEAD | Experiments 1–5 verified |
-| 07 | Reset, restore, and the three-tree model | Experiment 1 published; in progress |
-| 08 | Fast-forward, three-way merge, and conflict resolution | Planned |
+| 07 | Reset, restore, and the three-tree model | Experiments 1–6 verified; complete |
+| 08 | Fast-forward, three-way merge, and conflict resolution | Experiment 1 verified; in progress |
 | 09 | Rebase, cherry-pick, and history rewriting | Planned |
 | 10 | Reflog, reachability, garbage collection, and recovery | Planned |
 | 11 | Packfiles and delta compression | Planned |

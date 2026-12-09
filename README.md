@@ -36,8 +36,8 @@ The local experiment directory was confirmed empty before initialization. For re
 | 05 | Commit identity, parents, and Merkle DAG | Experiments 1–6 verified |
 | 06 | Branches, symbolic refs, HEAD, and detached HEAD | Experiments 1–5 verified |
 | 07 | Reset, restore, and the three-tree model | Experiments 1–6 verified; complete |
-| 08 | Fast-forward, three-way merge, and conflict resolution | Experiment 1 verified; in progress |
-| 09 | Rebase, cherry-pick, and history rewriting | Planned |
+| 08 | Fast-forward, three-way merge, and conflict resolution | Experiments 1–7 verified; complete |
+| 09 | Rebase, cherry-pick, and history rewriting | Next |
 | 10 | Reflog, reachability, garbage collection, and recovery | Planned |
 | 11 | Packfiles and delta compression | Planned |
 | 12 | Fetch, push, remote-tracking refs, and optimistic concurrency | Planned |
@@ -52,6 +52,8 @@ The local experiment directory was confirmed empty before initialization. For re
 
 - [Lab 06 — Branch and HEAD](labs/06-branch-and-head.md)
 - [Lab 07 — Reset and Restore](labs/07-reset-and-restore.md)
+
+- [Lab 08 — Merge Internals](labs/08-merge-internals.md)
 
 ## Important distinction
 

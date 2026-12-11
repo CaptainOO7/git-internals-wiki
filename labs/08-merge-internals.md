@@ -1,6 +1,6 @@
 # Lab 08 — Merge Internals
 
-**Status:** All seven experiments verified, December 2026. Environment: Apple Git 2.54.0, macOS, SHA-1 sandbox. Evidence transcribed from actual terminal output; repetitive statistics omitted.
+**Status:** Seven core experiments and one supplementary experiment verified, December 2026. Environment: Apple Git 2.54.0, macOS, SHA-1 sandbox. Evidence transcribed from actual terminal output; repetitive statistics omitted.
 
 ## Experiment 1 — Fast-forward
 Created ff-lab at 1a901c63a8384c2cad0c0cea599b61f869166b98; git merge-base --is-ancestor HEAD feature succeeded. git merge --ff-only feature advanced ff-lab to 8873a461e90d8c116e0e8276d6acc9bce1144648. HEAD remained symbolic, other branches unchanged. Index 4 → 5 entries, feature.txt (fb6623c706b81530b05b4327b97cc3c7fb4cd4c8) materialized. Existing commit tree 983e6f083ba4238bed03329032d74f7ccfe649fb, sole parent 1a901c6. Count 26, 104 KiB unchanged. Reflog: merge feature: Fast-forward. Clean status. No new objects observed.
@@ -96,3 +96,25 @@ Preserve for Lab 10.
 
 ## Conclusions
 Fast-forward advances a reference and materializes an existing snapshot. Non-fast-forward merge separates snapshot integration from history integration. The Index supports unresolved alternatives via stages 1–3; staging a resolution replaces them with stage 0. A Merge Commit is an ordinary Commit with ordered multiple parents. AUTO_MERGE records the automatic result in the tested ort behavior. Abort restores relevant mutable state, not a byte-for-byte repository rollback.
+
+
+## Supplementary Experiment 8 — Standalone three-way text merge (2026-12-11)
+
+Extracted base (8f14ffa56a7df40928634c7f467c952d7900c83f), ours (7a89e09d7eeb8c599e6daa81525d532fa63e9655), and theirs (a423059735120a981c1ef537137341e8c2c6feef) into temporary files. Both base-relative diffs replaced the sole line with different content. Ran:
+
+```sh
+git merge-file -p -L HEAD -L BASE -L conflict-theirs ours.txt base.txt theirs.txt
+```
+
+Actual exit code: 1. Output:
+```text
+<<<<<<< HEAD
+hello from ours
+=======
+hello from theirs
+>>>>>>> conflict-theirs
+```
+
+git hash-object of the result (without -w) returned e328442c093d3b385a5434a1b6ad10c24ef12503, exactly matching the automatic conflict-marker Blob from Experiment 4. Object count remained 39, allocated storage 156 KiB, no packs; status clean on abort-lab.
+
+Conclusion: three-way text merging can operate on three ordinary files independently of repository history and Index state. Both edits replace the same base region incompatibly. Matching output demonstrates equivalent results for this input, not proof that all merge options or internal algorithm paths are identical. Modern ort defaults to histogram diff; ordinary git diff defaults to Myers. The low-level text merge implementation is in xdiff/xmerge.c (xdl_merge). Structural conflicts and semantic program errors are distinct from text conflicts. Exact Index bytes and all refs were not independently compared in this supplementary experiment.
